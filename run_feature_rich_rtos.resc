@@ -1,0 +1,46 @@
+# Renode script for running Feature-Rich RTOS
+# Usage: renode -e "include @run_feature_rich_rtos.resc"
+
+# Create machine
+mach create "STM32F4_FeatureRichRTOS"
+
+# Load platform description
+machine LoadPlatformDescription @stm32f4.repl
+
+# Show analyzers for LEDs
+showAnalyzer sysbus.led_green "LED Green (Producer)"
+showAnalyzer sysbus.led_orange "LED Orange (Consumer)"
+showAnalyzer sysbus.led_red "LED Red (Monitor/Low Priority)"
+showAnalyzer sysbus.led_blue "LED Blue (Data Processor)"
+
+# Load binary
+sysbus LoadELF @build/feature_rich_rtos.elf
+
+# Set up logging
+logLevel 1
+
+# Optional: Set breakpoints for debugging synchronization
+# sysbus.cpu SetBreakpoint 0x080001234  # Example address
+
+# Start simulation
+start
+
+echo "===================================="
+echo "Small RTOS started!"
+echo "===================================="
+echo ""
+echo "This demo showcases:"
+echo "  ✓ Semaphores - Producer/Consumer pattern"
+echo "  ✓ Mutexes - Shared resource protection with priority inheritance"
+echo "  ✓ Message Queues - Inter-task communication"
+echo "  ✓ Event Flags - Task coordination"
+echo ""
+echo "LED Functions:"
+echo "  GREEN  - Producer task (semaphore)"
+echo "  ORANGE - Consumer task (semaphore)"
+echo "  BLUE   - Data processor (queue)"
+echo "  RED    - Monitor/Low priority (mutex)"
+echo ""
+echo "Watch the LED analyzers to see tasks running!"
+echo "Press Ctrl+C in Renode Monitor to pause/stop"
+echo ""
